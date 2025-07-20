@@ -84,23 +84,6 @@ function getCompanyInfo(question: string): string {
     if (question == "hours") return `We typically respond betwen 9-5 on weekdays. We respond to all requests quickly through email or by appointment. I can provide you our email or send you a link to schedule an appointment if you would like.`;
     return "I don't seem to know that, but I can connect you with someone that can. Would you like to speak to a sales rep?";
 }
-// tool to set variables
-function setVars(var_name: string, var_value: string, previous_vars: person_info): person_info {
-    var prospect_info_new: person_info = previous_vars;
-    if (var_name == "name"){
-        set prospect_info_new.name = var_value;
-    }
-    if (var_name == "email"){
-        set prospect_info_new.email = var_value;
-    }
-    if (var_name == "phone"){
-        set prospect_info_new.phone = var_value;
-    }
-    if (var_name == "company"){
-        set prospect_info_new.company = var_value;
-    }
-    return prospect_info_new;
-}
 
 //! (end of) knowledge database of answereable questions
 
@@ -334,7 +317,7 @@ node find_a_time {
         
         DO NOT include any explanation, just the formatted datetime string.
         
-        Message: "${a.saidPhrase}"`;
+        Message:` + a.saidPhrase;
         
         var extractedTime = #askGPT(timeExtractionPrompt, gptOptions: $default_gptOptions).responseText;
         set $startTime = extractedTime.trim();
@@ -362,17 +345,40 @@ node getInfo {
     $.checkSmartInterruption();
     // Wait for the prospect's response
     #log("getting prospect info..."); 
+    set $infoScript = $infoScript + "the client name is: " + $prospect_info.name + `if the name given is "unknown" then ignore it`;
     #answerWithGPT($infoScript, interruptible: true, gptOptions: $default_gptOptions,
       sayOptions: $default_sayOptions); 
-    //assign variables through tool assisted functions?
-
-    wait *;
-    if ($prospect_info.name!="unknown" and $prospect_info.email !="unknown"){
+    
+    // Check for name in the user's message
+    var nameExtractionPrompt = `
+      You are a name extractor.
+      If the following text contains a person's name, extract ONLY the name.
+      If no name is found, respond with "NO_NAME_FOUND".
+      Be precise and extract only the actual name, nothing else.
+      Text:`+ #getMessageText();
+    
+    var new_name = #askGPT(nameExtractionPrompt, gptOptions: $default_gptOptions).responseText.trim();
+    if (new_name != "NO_NAME_FOUND" ) {set $prospect_info.name = new_name;}
+    #log("Name extraction result: " + new_name);
+    // Check for email in the user's message
+    var emailExtractionPrompt = `
+      You are an email extractor.
+      If the following text contains an email address, extract ONLY the email.
+      If no email is found, respond with "NO_EMAIL_FOUND".
+      Be precise and extract only the valid email address, nothing else.
+      Text:` + #getMessageText();
+    
+    var new_email = #askGPT(emailExtractionPrompt, gptOptions: $default_gptOptions).responseText.trim();
+    if (new_email != "NO_EMAIL_FOUND") {set $prospect_info.email = new_email;}
+    #log("Email extraction result: " + new_email);
+    if ($prospect_info.name != "unknown" && $prospect_info.email != "unknown"){
       //answerWithGPT confirm name
       external scheduleMeeting($prospect_info.name, $prospect_info.email, "email", $startTime);
       #sayText("great! I just sent you the email.", interruptible: true);
       goto sucessful;
     }
+
+    wait *;
   }
   transitions {
       self: goto getInfo on true; //ai is confused
