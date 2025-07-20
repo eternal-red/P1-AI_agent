@@ -1,23 +1,26 @@
-import * as dasha from "@dasha.ai/sdk"; // Import the Dasha SDK
+import * as dasha from "@dasha.ai/sdk"; // Import the Dasha SDK 
 import { getAvailableTimes, bookTime } from './cal.js'; //imports cal functions
 const main = async () => {
+  // Get the phone number from command line arguments if provided
   const args = process.argv.slice(2);
-  const app = await dasha.deploy("./app");  // Deploy the Dasha application from the specified path
-
+  const phoneNumber = args[0]; // This will be +16155732530 if provided
+  
+  const app = await dasha.deploy("./app");
+  
   //! define external apis here
-  // function to get avaliable times of user between today and 7 days later
   app.setExternal("getVariables", async (args, conv) => {
-    if (args.var_type=="name"){
+    // Your existing implementation
+    if (args.var_type=="name") {
       return caller_name; 
-    }
-    else if (args.var_type == "phone"){
-      return caller_number; 
-    }
-    else return "not a variable";
+    } else if (args.var_type == "phone") {
+      return conv.phone || ""; 
+    } else return "not a variable";
   });
+  
   app.setExternal("getAvailableTimes", async (args, conv) => {
+    // Your exit = n// Your exit 
     const start = new Date(); 
-    const end = new Date();  
+    const end = new Date();
     end.setDate(start.getDate() + 7);
     const startDate = start.toISOString();
     const endDate = end.toISOString();
@@ -45,20 +48,18 @@ const main = async () => {
       return { times: "Error fetching available times." };
     }
   });
-  // function that actually books a meeting
+  
   app.setExternal("scheduleMeeting", async (args, conv) => {
-    // Use attendee info from arguments without default fallbacks
+    // Your existing implementation for scheduling
     const attendee = {
       name: args.name,
       email: args.email,
-      phoneNumber: conv.phone,
-      timeZone: "America/New_York" // Still keeping this as it's a required parameter
+      phoneNumber: conv.phone || "",
+      timeZone: args.timeZone || "America/New_York"
     };
 
     // Use the format to determine location type
-    const location = { 
-      type: args.format === "email" ? "google_meet" : "phone" 
-    };
+    const location = args.location || "phone";
     
     const startTime = args.startTime;
 
@@ -75,15 +76,26 @@ const main = async () => {
   });
   //! end of external apis
 
-  try{
-    await app.start({ concurrency: 1 });  // Start the app with a concurrency of 1 (one conversation at a time)
-    const conv = app.createConversation({ endpoint: process.sandbox.endpoint });  // Create a new conversation with the specified endpoint
+  await app.start({ concurrency: 1 });
+  
+  try {
+    // Create conversation config based on whether we have a phone number
+    const conversationConfig = phoneNumber
+      ? { endpoint: `sip:${phoneNumber}@p1-agent-001.pstn.twilio.com` } // CLI mode with phone number
+      : { endpoint: process.sandbox.endpoint }; // Playground mode
+    
+    console.log(`Creating conversation with endpoint: ${conversationConfig.endpoint}`);
+    
+    // Create and execute the conversation
+    const conv = app.createConversation(conversationConfig);
     const result = await conv.execute();
     console.log(result.output);
+  } catch(e) {
+    console.error("Error executing conversation:", e);
+  } finally {
     await app.stop();
     app.dispose();
   }
-  catch(e) { throw e; }
-}
+};
 
-main().catch(e=>console.log(e));
+main().catch(e => console.log(e));

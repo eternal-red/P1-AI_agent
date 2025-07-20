@@ -1,4 +1,4 @@
-const API_KEY = 'cal_live_570469a8c447c242f739e82abf701ec5';
+const API_KEY = 'cal_live_570469a8c447c242f739e82abf701ec5'; // api for yuriishida cal.com
 const USERNAME = 'yuri-xu10593';
 const SLUG = '30min';
 const TIMEZONE = 'America/New_York';

@@ -16,7 +16,7 @@ context {
     isTalkFirstEnabled: boolean = true;
     defVADPauseLength: number = 0.8;
     // fillerStartDelay: $isFirstTurn ? 10.0 : 1.0
-    input endpoint: string = "";
+    input endpoint: string;
     top_p: number = 0.1;
     input openAiApiKey: string? = null;
     //starting and ending convo
@@ -30,9 +30,6 @@ context {
     agent_name: string = "Eddie Dao";
     company: string = "PeregrineOne";
     // variables about prospect info
-    //name: string = "unknown";
-    //email: string = "unknown";
-    //phoneNumber: string = "";
     format: string = "";
 
     // progression variables. (They mark how far along we are in the conversation and how we're expected to respond)
@@ -95,7 +92,7 @@ start node root
 
         // setup phone call and it's parameters
         #trackEvent("Captured");
-        #connectSafe($endpoint, options: { cache_tts_before_connect: "false", vad: "asap_v1" });
+        #connectSafe($endpoint, options: { cache_tts_before_connect: "false", vad: "asap_v1", sip_fromUser: "+6155732530" });
         #trackEvent("Connected");
         #log(#getConnectOptions());
         set $dialogueTimer = #startTimer($maxDialogueDuration);
@@ -372,7 +369,7 @@ node getInfo {
     #log("Email extraction result: " + new_email);
     if ($prospect_info.name != "unknown" && $prospect_info.email != "unknown"){
       //answerWithGPT confirm name
-      external scheduleMeeting($prospect_info.name, $prospect_info.email, "email", $startTime);
+      external scheduleMeeting($prospect_info.name, $prospect_info.email, $global_vars.meeting_method, $startTime);
       #sayText("great! I just sent you the email.", interruptible: true);
       goto sucessful;
     }

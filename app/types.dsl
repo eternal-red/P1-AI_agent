@@ -30,6 +30,10 @@ type person_info = {
     company: string;
 };
 
+type global_vars = {
+  meeting_method: string;
+};
+
 context {
   input default_sayOptions: sayOptions = {
     interruptDelay: 0.3,     // Reduce from 2.0 to 0.3 seconds
@@ -57,6 +61,10 @@ context {
     email: "sam@gmail.com",
     phone:"+1234567890",
     company: "PeregrineOne"
+  };
+
+  global_vars: global_vars = {
+    meeting_method: "email" 
   };
 }
 
