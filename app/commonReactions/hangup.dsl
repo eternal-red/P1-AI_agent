@@ -13,8 +13,9 @@ digression hangup
     var serviceStatus = "UserHangup";
     do
     {
+        #log("Hangup digression...");
         set $serviceStatus = digression.hangup.serviceStatus;
-        //#disconnect();
+        #disconnect();
         exit;
     }
     transitions

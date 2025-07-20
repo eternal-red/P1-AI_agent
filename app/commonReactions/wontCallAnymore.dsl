@@ -12,6 +12,7 @@ digression sorry_wont_call
     var serviceStatus="Done";
     do
     {
+        #log("Sorry, won't call digression...");
         for (var item in digression.sorry_wont_call.responses)
         {
             #say(item);

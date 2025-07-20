@@ -7,6 +7,7 @@ digression i_am_robot
     var responses: Phrases[] = ["yes_i_am_a_robot"];
     do
     {
+        #log("I am robot digression...");
         for (var item in digression.i_am_robot.responses)
         {
             #say(item, repeatMode: "ignore");

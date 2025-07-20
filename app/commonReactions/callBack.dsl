@@ -15,6 +15,7 @@ digression i_will_call_back
     var status = "CallBack";
     do
     {
+        #log("Call back digression...");
         for (var item in digression.i_will_call_back.responses)
         {
             #say(item);

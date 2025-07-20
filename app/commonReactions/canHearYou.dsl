@@ -7,6 +7,7 @@ digression can_hear_you
         var responses: Phrases[] = ["i_can_hear_you"];
         do
         {
+                #log("Can hear you digression...");
                 for (var item in digression.can_hear_you.responses)
                 {
                         #say(item, repeatMode: "ignore");

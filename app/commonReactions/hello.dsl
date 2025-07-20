@@ -12,6 +12,7 @@ preprocessor digression hello
     var counter=0;
     do
     {
+        #log("Hello digression...");
         set digression.hello.lastIdleTime=#getIdleTime();
         if (digression.hello.counter > digression.hello.retriesLimit)
         {

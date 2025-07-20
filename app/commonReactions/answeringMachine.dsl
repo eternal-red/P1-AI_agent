@@ -8,6 +8,7 @@ digression answering_machine
     var status = "AnsweringMachine";
     do
     {
+        #log("Answering machine digression...");
         set $serviceStatus=digression.answering_machine.serviceStatus;
         set $status=digression.answering_machine.status;
         #disconnect();

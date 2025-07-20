@@ -1,11 +1,12 @@
 // Imports default features
-import "./hello.dsl";
+//import "./hello.dsl";
 import "./conversation_analyzer.dsl";
 import "./prompts.dsl";
 import "./prompts2.dsl";
 import "./voicemail.dsl";
 import "./interruptions.dsl";
 import "./types.dsl";
+import "commonReactions/all.dsl";
 
 //! global variables
 context {
@@ -113,7 +114,6 @@ start node root
 // say hello
 node greeting {
   do {
-    
     #log("the prospect name is: "+ $prospect_info.name);
     $.checkSmartInterruption();
     #sayText("Hey! " + $prospect_info.name + " it's " +$agent_info.name + " from " + $agent_info.company + " How are you doing today?",interruptible: true);
@@ -159,7 +159,6 @@ node analyzeResponse {
 node main_loop
 {
     do {
-    
         #log("Started main node...");
         $convlog.push({role: "user", message: #getMessageText()});
         $.checkSmartInterruption();

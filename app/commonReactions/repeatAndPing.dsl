@@ -5,6 +5,7 @@ preprocessor digression repeat_preprocessor
     conditions { on true priority 50000; }
     do
     {
+        #log("Repeat preprocessor initialized...");
         if (digression.repeat.resetOnRecognized)
         {
             set digression.repeat.counter = 0;

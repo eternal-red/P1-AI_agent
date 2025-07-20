@@ -7,6 +7,7 @@ digression @wait
     var responses: Phrases[] = ["i_will_wait"];
     do
     {
+        #log("Wait digression...");
         for (var item in digression.@wait.responses)
         {
             #say(item, repeatMode: "ignore");

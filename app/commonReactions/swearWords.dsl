@@ -12,6 +12,7 @@ digression swear_words
     var serviceStatus="Done";
     do
     {
+        #log("Swear words digression...");
         for (var item in digression.swear_words.responses)
         {
             #say(item);
