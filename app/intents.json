@@ -1,0 +1,49 @@
+{
+    "version": "v2",
+    "intent_combinations": [["short_wait", "book_meeting"]],
+    "intents": {
+      "short_wait": {
+        "includes": [
+          "give me a second please",
+          "wait a minute please",
+          "could you hold on for a moment",
+          "I need to step away briefly",
+          "I'll be right back in a moment",
+          "let me grab something real quick",
+          "I need a quick pause",
+          "one moment please",
+          "need to get something quickly",
+          "can you wait a moment"
+        ],
+        "excludes": [
+          "I'll call back later",
+          "I'm back",
+          "yeah",
+          "maybe",
+          "oh",
+          "I see",
+          "sure",
+          "okay"
+        ]
+      },
+      "book_meeting":{
+        "includes": [
+          "book a meeting",
+          "schedule a meeting",
+          "set up a meeting",
+          "arrange a meeting"
+        ],
+        "excludes": [
+          "cancel the meeting",
+          "reschedule the meeting",
+          "what time do you guys close"
+        ]
+      },
+      "confirmation#pos": {
+        "includes": ["yes", "thats correct", "correct", "absolutely"]
+      },
+      "confirmation#neg": {
+        "includes": ["no", "its incorrect", "incorrect", "there is a mistake"]
+      }
+    }
+  }

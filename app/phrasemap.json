@@ -1,0 +1,76 @@
+{
+  "default": {
+    "voiceInfo": {
+      "lang": "en-US",
+      "speaker": "f25/fA2TI1m22NPQVhxhw9DE?optimize_streaming_latency=4",
+      "speed": 1,
+      "options": {
+        "similarity_boost": 0.75,
+        "stability": 0.5,
+        "style": 0.35,
+        "use_speaker_boost": true
+      }
+    },
+    "phrases": {
+      "hello": {
+        "random": [
+          [
+            {
+              "text": "Hello?"
+            }
+          ],
+          [
+            {
+              "text": "Umm, hello?"
+            }
+          ],
+          [
+            {
+              "text": "Are you there?"
+            }
+          ],
+          [
+            {
+              "text": "Can you hear me?"
+            }
+          ]
+        ]
+      },
+      "active_hearing": {
+        "random": [
+          {
+            "text": "Uh-huh..."
+          },
+          {
+            "text": "Mm-hmm..."
+          },
+          {
+            "text": "Oh..."
+          },
+          {
+            "text": "Ah..."
+          }
+        ]
+      },
+      "sorry_go_ahead": {
+        "random": [
+          {
+            "text": "Sorry, go ahead."
+          },
+          {
+            "text": "Sorry, continue."
+          },
+          {
+            "text": "Oops, go on."
+          },
+          {
+            "text": "My bad, keep going."
+          },
+          {
+            "text": "Excuse me, carry on."
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "formatVersion": "2",
+  "dialogue": {
+      "file": "main.dsl"
+  },
+  "nlu": {
+      "language": "en-US",
+      "skills": [
+          ],
+      "customIntents": {
+      "file": "intents.json"
+    }
+  },
+  "nlg": {
+      "type": "phrases",
+      "file": "phrasemap.json"
+  },
+  "name": "make_order",
+  "description": "B2B Sales AI Agent Template"
+}
