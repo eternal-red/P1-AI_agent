@@ -40,7 +40,7 @@ context {
     times: string = "";
     startTime: string = "";
     ticker: string = "1";
-    state: string = "";
+    state: string = "opening";
 }
 //!! external functions (just wrappers, see index.js for defenition)
 external function getAvailableTimes(): string;
@@ -60,14 +60,24 @@ function find_a_time(): string{
 *  @param question the prospective asked
 *  @returns answer to their question
 */
-function getProductPricing(question: string): string {
-    if (question == "summary of pricing") return `we have three options to choose from. Tier 1, Tier2, and Tier3. Which one
-    are you thinking of using?`;
-    if (question == "detailed overview of pricing") return `We have three subscription tiers. At the first tier it costs $10
-    per month for access to our leads database. You can get up to 25,000 contacts. If you want to configure an AI agent to
-    qualify leads, it costs eight cents per minute.`;
-    return `Hey! so I don't really know the details on that. However, I can connect you with one of our sales agent 
-    that deso right now or you could schedule an appointment if that's easier.`;
+function getProductPricing(): string {
+  var default_sayOptions: sayOptions = {
+    interruptDelay: 0.3,     // Reduce from 2.0 to 0.3 seconds
+    fillerTexts: ["um"],
+    fillerSpeed: 1.0,
+    fillerDelay: 2.0,
+    fillerStartDelay: 1.0
+  };
+
+  var default_gptOptions: gptOptions = {
+    model: "openai/gpt-4o-mini",
+    openai_apikey: null,
+    top_p: 0.1
+  };
+    var KB = "respond politely" + #getMessageText(); // + $product_KB + $KB_background
+    #answerWithGPT(KB, interruptible: true, gptOptions: default_gptOptions,
+            sayOptions: default_sayOptions); //should i pass it through 2 gpts?
+    return "success";
 }
 
 /**
@@ -125,15 +135,13 @@ node analyzeResponse {
   do {
     #log("Analyzing prospect's response...");
     $.checkSmartInterruption();
-    //! (start of) askGPT block
-    var classificationPrompt = "You are a classifier. Classify the user's message. " +
-    "If they asked how the assistant is doing, reply with: 'asked_about_ai'. " +
-    "If they only answered how they are doing, reply with: 'answered_only'. " +
-    "If it's something else, reply: 'other'. Do not say anything else.";
+    
+    // CHANGE: Use the prompt from prompts2.dsl
     var classification = #askGPT(
-        classificationPrompt + " User said: " + #getMessageText(),
+        $responseClassificationPrompt + " User said: " + #getMessageText(),
         gptOptions: $default_gptOptions
     ).responseText;
+    
     #log(classification);
     //! (end of) askGPT block
     if (classification == "asked_about_ai") {
@@ -157,24 +165,15 @@ node main_loop
 {
     do {
         #log("Started main node...");
+        set $state = "main";
         $convlog.push({role: "user", message: #getMessageText()});
         $.checkSmartInterruption();
         
         //! forcemove to meeting node
-        var clientAgreePrompt = `You are a meeting intent classifier. 
-        Determine if this user message is AGREEING to a meeting that was proposed earlier.
-        Reply with "yes" if they're clearly agreeing to schedule/book a meeting, or "no" otherwise.
-        Examples of agreement: "Yes, let's meet", "That works for me", "I'd like to schedule a time", etc.
-        User message:` + #getMessageText();
-        
-        var clientAgreeing = #askGPT(clientAgreePrompt, gptOptions: $default_gptOptions).responseText;
+        // CHANGE: Use clientAgreePrompt from prompts2.dsl
+        var clientAgreeing = #askGPT($clientAgreePrompt + #getMessageText(), 
+            gptOptions: $default_gptOptions).responseText;
         #log("Client agreement check: " + clientAgreeing);
-        
-        if (clientAgreeing.toLowerCase().indexOf("yes") != -1) {
-            #log("Client agreed to meeting, transitioning to closing");
-            set $state = "closing";
-            goto closing;
-        }
         
         //! (start of) script query
         // if script is not over if statement?
@@ -183,15 +182,11 @@ node main_loop
         $convlog.push({role: "assistant", message: a.saidPhrase});
 
         // Check if agent response is proposing a meeting
-        var scheduleCheckPrompt = `You are a message classifier. 
-        Determine if this message is PROPOSING to schedule or book a meeting, or asking about availability.
-        Reply with only "yes" if it's proposing a meeting or "no" if it's not.
-        Message:` + a.saidPhrase;
-        
-        var isScheduling = #askGPT(scheduleCheckPrompt, gptOptions: $default_gptOptions).responseText;
+        // CHANGE: Use scheduleCheckPrompt from prompts2.dsl
+        var isScheduling = #askGPT($scheduleCheckPrompt + a.saidPhrase, 
+            gptOptions: $default_gptOptions).responseText;
         #log("Agent scheduling proposal check: " + isScheduling);
-        
-        if (isScheduling.toLowerCase().indexOf("yes") != -1) {
+        if ((clientAgreeing.toLowerCase().indexOf("yes") != -1) and (isScheduling.toLowerCase().indexOf("yes") != -1)) {
             #log("Detected scheduling intent in agent response, transitioning to closing");
             set $state = "closing";
             goto closing;
@@ -203,12 +198,12 @@ node main_loop
         */
         if (a.functionCalled) {
           #log("KB was accessed. Generating contextual response...");
-          var composedPrompt = "You are samantha, a friendly assistant at PeregrineOne an AI leads company." +
-          "The user asked:" + #getMessageText() + 
-          "and got the result:" + a.saidPhrase +
-          "Now, use relevant parts from the results to create an answer to the user's question.";
-          #log("after...");
-          var refined = #answerWithGPT(composedPrompt, interruptible: true, gptOptions: $default_gptOptions);
+          
+          // CHANGE: Use kbResponsePrompt from prompts2.dsl
+          var composedPrompt = $kbResponsePrompt + "The user asked:" + #getMessageText() + "and got the result:" + a.saidPhrase;
+          
+          var refined = #answerWithGPT(composedPrompt, interruptible: true, 
+              gptOptions: $default_gptOptions);
           //wait
           #sayText("anyways", interruptible: true);
           //$convlog.push({role: "assistant", message: refined.saidPhrase});
@@ -245,6 +240,7 @@ node test_node {
 node closing {
     do {
       #log("Started closing node...");
+      set $state = "closing";
         $.checkSmartInterruption();
         //get avaliable times from calander (should run only once)
         if ($first == true){
@@ -294,28 +290,17 @@ node find_a_time {
       #log("finished running find_a_time answergpt");
       
       // checking if booking is sucessful
-      var classificationPrompt = `You are a classifier. Determine if this agent message confirms a meeting time has been successfully agreed upon. If so say "yes" otherwise say "no". Message: ` + a.saidPhrase;
-      var classification = #askGPT(
-          classificationPrompt,
-          gptOptions: $default_gptOptions
-      ).responseText;
+      // CHANGE: Use meetingConfirmPrompt from prompts2.dsl
+      var classification = #askGPT($meetingConfirmPrompt + a.saidPhrase,
+          gptOptions: $default_gptOptions).responseText;
       #log(classification);
       
       // actual check
       if (classification == "yes"){
-        // Extract the agreed upon time
-        var timeExtractionPrompt = `Extract the specific meeting time agreed upon in this conversation. 
-        Return ONLY the date and time in ISO 8601 format (YYYY-MM-DDTHH:MM:00.000Z).
-        Examples:
-        - "Monday at 2pm" → 2025-07-21T14:00:00.000Z
-        - "Next Thursday at 10:30" → 2025-07-24T10:30:00.000Z
-        - "July 22nd at 3pm" → 2025-07-22T15:00:00.000Z
+        // CHANGE: Use timeExtractionPrompt from prompts2.dsl
+        var extractedTime = #askGPT($timeExtractionPrompt + a.saidPhrase, 
+            gptOptions: $default_gptOptions).responseText;
         
-        DO NOT include any explanation, just the formatted datetime string.
-        
-        Message:` + a.saidPhrase;
-        
-        var extractedTime = #askGPT(timeExtractionPrompt, gptOptions: $default_gptOptions).responseText;
         set $startTime = extractedTime.trim();
         #log("Extracted meeting time: " + $startTime);
         
@@ -346,25 +331,15 @@ node getInfo {
       sayOptions: $default_sayOptions); 
     
     // Check for name in the user's message
-    var nameExtractionPrompt = `
-      You are a name extractor.
-      If the following text contains a person's name, extract ONLY the name.
-      If no name is found, respond with "NO_NAME_FOUND".
-      Be precise and extract only the actual name, nothing else.
-      Text:`+ #getMessageText();
-    
-    var new_name = #askGPT(nameExtractionPrompt, gptOptions: $default_gptOptions).responseText.trim();
+    // CHANGE: Use nameExtractionPrompt from prompts2.dsl
+    var new_name = #askGPT($nameExtractionPrompt + #getMessageText(), 
+        gptOptions: $default_gptOptions).responseText.trim();
     if (new_name != "NO_NAME_FOUND" ) {set $prospect_info.name = new_name;}
     #log("Name extraction result: " + new_name);
     // Check for email in the user's message
-    var emailExtractionPrompt = `
-      You are an email extractor.
-      If the following text contains an email address, extract ONLY the email.
-      If no email is found, respond with "NO_EMAIL_FOUND".
-      Be precise and extract only the valid email address, nothing else.
-      Text:` + #getMessageText();
-    
-    var new_email = #askGPT(emailExtractionPrompt, gptOptions: $default_gptOptions).responseText.trim();
+    // CHANGE: Use emailExtractionPrompt from prompts2.dsl
+    var new_email = #askGPT($emailExtractionPrompt + #getMessageText(), 
+        gptOptions: $default_gptOptions).responseText.trim();
     if (new_email != "NO_EMAIL_FOUND") {set $prospect_info.email = new_email;}
     #log("Email extraction result: " + new_email);
     if ($prospect_info.name != "unknown" && $prospect_info.email != "unknown"){
@@ -399,17 +374,6 @@ global digression main_loop_dig
     }
 }
 
-digression wait_on_user 
-{
-  conditions{on #messageHasIntent("short_wait");}
-  do {
-    #sayText("that's fine, I'll wait",interruptible: true);
-    set $state = "waiting";
-    #waitForSpeech(10000);
-    return;
-  }
-}
-
 digression close {
   conditions{on #messageHasIntent("book_meeting") priority 1000;}
   do {
@@ -431,4 +395,42 @@ digression dialogue_duration_time_exceeded
         #trackEvent("DialogueTimerExceeded");
         exit;
     }
+}
+
+digression whoami {
+  conditions { on #messageHasIntent("who_are_you");}
+  do {
+    // CHANGE: Use whoamiPrompt from prompts2.dsl
+    var prompt = $whoamiPrompt + $background;
+    #answerWithGPT(prompt, interruptible: true, gptOptions: $default_gptOptions,
+          sayOptions: $default_sayOptions);
+    return;
+  }
+}
+
+digression handle_anger {
+  conditions { on !#messageHasSentiment("positive"); }
+  do {
+    #log("Negative sentiment detected - checking if angry...");
+    
+    // CHANGE: Use angerPrompt from prompts2.dsl
+    var isAngry = #askGPT($angerPrompt + #getMessageText(), 
+        gptOptions: $default_gptOptions).responseText.trim();
+    
+    if (isAngry == "YES") {
+      #log("Strong anger detected in message");
+      #sayText("I understand you might be frustrated. Let me help address your concerns.", interruptible: true);
+    } else {
+      #log("Negative sentiment but not strong anger - continuing normally");
+      if ($state == "main"){ goto main_loop;}
+      if ($state == "closing"){goto closing;}
+      // need to explicitly jump to main to prevent constant looping?
+      // Don't interrupt flow for mild negativity
+    }
+    return;
+  }
+  transitions {
+    main_loop: goto main_loop;
+    closing: goto closing;
+  }
 }

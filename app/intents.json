@@ -1,146 +1,114 @@
 {
-    "version": "v2",
-    "intent_combinations": [["book_meeting"]],
-    "intents": {
-      "book_meeting": {
-        "includes": [
-          "book a meeting",
-          "schedule a meeting",
-          "set up a meeting",
-          "arrange a meeting"
-        ],
-        "excludes": [
-          "cancel the meeting",
-          "reschedule the meeting",
-          "what time do you guys close"
-        ]
-      },
-      "confirmation#pos": {
-        "includes": ["yes", "thats correct", "correct", "absolutely"]
-      },
-      "confirmation#neg": {
-        "includes": ["no", "its incorrect", "incorrect", "there is a mistake"]
-      },
-      "wait": {
-        "includes": [
-          "give me a sec",
-          "wait a moment",
-          "hold on",
-          "one moment please",
-          "just a second",
-          "wait",
-          "one sec",
-          "give me a minute",
-          "brb",
-          "be right back",
-          "need to step away",
-          "let me grab something"
-        ],
-        "excludes": [
-          "I am back",
-          "alright",
-          "sorry, I am back"
-        ]
-      },
-      "wait_for_another_person": {
-        "includes": [
-          "let me ask my colleague",
-          "I need to ask someone else",
-          "let me check with my boss",
-          "need to talk to my team"
-        ]
-      },
-      "do_not_call": {
-        "includes": [
-          "please don't call me",
-          "stop calling me",
-          "don't call this number",
-          "don't call again",
-          "remove me from your list"
-        ]
-      },
-      "you_already_called_me": {
-        "includes": [
-          "you already called me",
-          "we already spoke",
-          "we've had this conversation",
-          "you called earlier"
-        ]
-      },
-      "wrong_number": {
-        "includes": [
-          "wrong number",
-          "you have the wrong person",
-          "I'm not who you're looking for",
-          "there's no one by that name here"
-        ]
-      },
-      "whom_do_you_call": {
-        "includes": [
-          "who are you trying to reach",
-          "who are you calling for",
-          "who do you want to speak to"
-        ]
-      },
-      "obscene": {
-        "includes": [
-          "obscene phrases would go here"
-        ]
-      },
-      "swear_words": {
-        "includes": [
-          "swear words would go here"
-        ]
-      },
-      "repeat": {
-        "includes": [
-          "can you repeat that",
-          "say that again",
-          "I didn't catch that",
-          "what did you say"
-        ]
-      },
-      "dont_understand": {
-        "includes": [
-          "I don't understand",
-          "that doesn't make sense",
-          "I'm confused",
-          "what are you talking about"
-        ]
-      },
-      "are_you_a_robot": {
-        "includes": [
-          "are you a robot",
-          "am I talking to a robot",
-          "are you AI",
-          "are you human",
-          "is this an automated call"
-        ]
-      },
-      "can_you_hear_me": {
-        "includes": [
-          "can you hear me",
-          "are you there",
-          "hello can you hear me",
-          "is this thing on"
-        ]
-      },
-      "call_later": {
-        "includes": [
-          "call me later",
-          "call back another time",
-          "now is not a good time",
-          "I'll call you back",
-          "can we talk later"
-        ]
-      },
-      "answering_machine": {
-        "includes": [
-          "please leave a message",
-          "leave your message after the tone",
-          "we can't come to the phone right now",
-          "we're not available right now"
-        ]
-      }
+  "version": "v2",
+  "intent_combinations": [["book_meeting"]],
+  "intents": {
+    "speak_to_person": {
+      "includes": [
+        "I want to speak to a person",
+        "I wanna talk to a real person",
+        "I don't want to talk to AI",
+        "I want to talk to a person"
+      ],
+      "excludes":[
+        "I wanna talk to a person"
+      ]
+    },
+    "book_meeting": {
+      "includes": [
+        "book a [meeting]",
+        "schedule a meeting", 
+        "set up a meeting",
+        "arrange a meeting",
+        "book meeting",
+        "schedule meeting",
+        "set up meeting",
+        "arrange meeting",
+        "book a demo",
+        "schedule a demo",
+        "set up a demo",
+        "book demo",
+        "schedule demo",
+        "book a call",
+        "schedule a call",
+        "set up a call",
+        "book call",
+        "schedule call",
+        "book a time",
+        "schedule a time",
+        "book time",
+        "find a time",
+        "find time",
+        "get a time",
+        "get time",
+        "need a meeting",
+        "need meeting",
+        "want a meeting",
+        "want meeting",
+        "want to meet",
+        "wanna meet",
+        "can we meet",
+        "let's meet",
+        "I'd like to meet",
+        "would like to meet",
+        "book an appointment",
+        "schedule an appointment",
+        "make an appointment",
+        "set an appointment",
+        "get together",
+        "can we talk",
+        "I'd like to talk",
+        "would like to talk",
+        "meet with you",
+        "talk with you",
+        "discuss with you",
+        "I'm interested in meeting",
+        "I need to book",
+        "I want to book",
+        "I wanna book"
+      ],
+      "excludes": [
+        "cancel the meeting",
+        "reschedule the meeting",
+        "what time do you guys close",
+        "don't book",
+        "don't want to meet",
+        "not interested in meeting"
+      ]
+    },
+    "confirmation#pos": {
+      "includes": ["yes", "thats correct", "correct", "absolutely"]
+    },
+    "confirmation#neg": {
+      "includes": ["no", "its incorrect", "incorrect", "there is a mistake"]
+    },
+    "wait": {
+      "includes": [
+        "give me a sec",
+        "wait a moment",
+        "hold on",
+        "one moment please",
+        "just a second",
+        "wait",
+        "one sec",
+        "give me a minute",
+        "brb",
+        "be right back",
+        "need to step away",
+        "let me grab something"
+      ],
+      "excludes": [
+        "I am back",
+        "alright",
+        "sorry, I am back"
+      ]
+    }
+  },
+   "entities": {
+    "meeting": {
+      "open_set": true,
+      "values": [
+        { "value": "meeting", "synonyms": ["meet", "demo"] }
+      ]
     }
   }
+}
