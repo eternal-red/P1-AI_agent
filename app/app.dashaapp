@@ -5,8 +5,7 @@
   },
   "nlu": {
       "language": "en-US",
-      "skills": [
-          ],
+      "skills": [ "common_phrases","sentiment"],
       "customIntents": {
       "file": "intents.json"
     }
