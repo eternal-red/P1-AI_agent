@@ -42,7 +42,7 @@ const main = async () => {
         })
         .join("\n");
 
-      return { times: timesList || "No available times found." };
+      return timesList || "No available times found." ;
     } catch (err) {
       console.error("Error fetching times:", err);
       return { times: "Error fetching available times." };

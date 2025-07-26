@@ -31,8 +31,7 @@ type person_info = {
 };
 
 type global_vars = {
-  meeting_method: string; // Method of meeting, e.g., "email", "google_meet"
-  timezone_prospect: string; // Default timezone for the prospect
+  meeting_method: string;
 };
 
 context {
@@ -65,7 +64,7 @@ context {
   };
 
   global_vars: global_vars = {
-    meeting_method: "email", 
-    timezone_prospect: "America/New_York" // Default timezone for the prospect
+    meeting_method: "email" 
   };
 }
+

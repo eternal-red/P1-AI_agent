@@ -72,7 +72,9 @@
         "what time do you guys close",
         "don't book",
         "don't want to meet",
-        "not interested in meeting"
+        "not interested in meeting",
+        "mid",
+        "neat"
       ]
     },
     "confirmation#pos": {

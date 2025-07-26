@@ -52,8 +52,9 @@ external function scheduleMeeting(name: string, email: string, format: string, s
 *  @param endDate the end of when the user wants to meet
 *  @returns list of available times in user's timezone
 */
-function find_a_time(): string{
-    return external getAvailableTimes();
+function get_times(): string{
+    var times = external getAvailableTimes();
+    return times;
 }
 
 /**
@@ -115,8 +116,8 @@ start node root
     }
     transitions {
         vm: goto vm;
-        greeting: goto greeting;
-        proceed: goto greeting on true;
+        greeting: goto closing;
+        proceed: goto closing on true;
     }
 }
 
@@ -159,12 +160,7 @@ node to_script {
       #sayText("Glad to hear that.", interruptible: true);
       goto main;
     } 
-    if (classification == "negative") { 
-      // do you have a moment? 
-        //not long -> quick pitch and call this number back 
-        //client picks: (handle handoff to human, different ai scheduler name)
-        // no -> end call, call back next week?
-
+    if (classification == "negative") {
       #sayText("Sorry to hear that. I'll keep this brief.", interruptible: true);
       goto main;
     } 
@@ -256,11 +252,7 @@ node closing {
       #log("Started closing node...");
       set $state = "closing";
         $.checkSmartInterruption();
-        //get avaliable times from calander (should run only once)
-        if ($first == true){
-          set $first=false;
-          set $times = external getAvailableTimes();
-        }
+
         //answer questions about meeting?
         if ($found_time == false){goto find_a_time;}
         if ($scheduled == false){goto get_info;}
@@ -286,13 +278,12 @@ node find_a_time {
       // Format the available times into ranges
       if ($first == true) {
         set $first = false;
+        // formatting json
         set $times = external getAvailableTimes();
-        
         // Process time data into ranges using GPT
-        var formatPrompt = $timeFormatPrompt + "Here are the client times: " + $times;        
-        var formattedTimes = #askGPT(formatPrompt, gptOptions: $default_gptOptions).responseText;
-        set $times = formattedTimes;
-        //#log("Formatted times: " + $times);
+        var formatPrompt = $timeFormatPrompt + $times;        
+        set $times = #askGPT(formatPrompt, gptOptions: $default_gptOptions).responseText;
+        #log("Formatted times: " +  $times);
       }
       
       // Create an enhanced time selection prompt
