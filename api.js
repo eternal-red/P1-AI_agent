@@ -1,7 +1,6 @@
 import express from 'express';
 import cors from 'cors';
-import * as dasha from "@dasha.ai/sdk";
-import { getAvailableTimes, bookTime } from './cal.js';
+import { spawn } from 'child_process';
 
 // Initialize Express app
 const app = express();
@@ -30,105 +29,17 @@ app.post('/agent', async (req, res) => {
     
     console.log(`Received request to call ${phone} with data:`, data);
     
-    // Initialize variables from data payload
-    const caller_name = data?.name || "unknown";
-    const company_name = data?.company || "unknown";
+    // Execute index.js with the phone number as an argument
+    const childProcess = spawn('node', ['index.js', phone]);
     
-    // Deploy the Dasha app
-    const dashaApp = await dasha.deploy("./app");
-    
-    // Set up external APIs
-    dashaApp.setExternal("getVariables", async (args, conv) => {
-      if (args.var_type == "name") {
-        return caller_name;
-      } else if (args.var_type == "company") {
-        return company_name;
-      } else if (args.var_type == "phone") {
-        return conv.phone || phone;
-      } else return "not a variable";
+    // Log output from the child process
+    childProcess.stdout.on('data', (data) => {
+      console.log(`index.js output: ${data}`);
     });
     
-    // Copy the existing external API implementations
-    dashaApp.setExternal("getAvailableTimes", async (args, conv) => {
-      const start = new Date();
-      const end = new Date();
-      end.setDate(start.getDate() + 7);
-      const startDate = start.toISOString();
-      const endDate = end.toISOString();
-      
-      try {
-        const data = await getAvailableTimes(startDate, endDate);
-        
-        const timesList = Object.entries(data.data)
-          .map(([date, slots]) => {
-            const dayName = new Date(date).toLocaleDateString('en-US', { weekday: 'long' });
-            const formatted = slots.map(slot => 
-              new Date(slot.start).toLocaleTimeString('en-US', { 
-                hour: 'numeric', 
-                minute: '2-digit',
-                hour12: true 
-              })
-            ).join(", ");
-            return `${dayName}, ${date}: ${formatted}`;
-          })
-          .join("\n");
-
-        return timesList || "No available times found.";
-      } catch (err) {
-        console.error("Error fetching times:", err);
-        return "Error fetching available times.";
-      }
+    childProcess.stderr.on('data', (data) => {
+      console.error(`index.js error: ${data}`);
     });
-    
-    dashaApp.setExternal("scheduleMeeting", async (args, conv) => {
-      const attendee = {
-        name: args.name,
-        email: args.email,
-        phoneNumber: conv.phone || phone,
-        timeZone: args.timeZone || "America/New_York"
-      };
-
-      const location = args.location || "phone";
-      const startTime = args.startTime;
-
-      try {
-        const result = await bookTime(startTime, attendee, location);
-        return { 
-          output: `Success! Meeting scheduled with ${attendee.name} at ${attendee.email}`,
-          booking_id: result.uid || "unknown"
-        };
-      } catch (err) {
-        console.error("Booking failed:", err);
-        return { output: "Failed to schedule meeting." };
-      }
-    });
-    
-    // Start the Dasha app
-    await dashaApp.start({ concurrency: 1 });
-    
-    // Create the conversation
-    const conversationConfig = { 
-      endpoint: phone,
-      phone: phone
-    };
-    
-    console.log(`Creating conversation with endpoint: ${conversationConfig.endpoint}`);
-    
-    // Execute the conversation
-    const conv = dashaApp.createConversation(conversationConfig);
-    
-    // Execute asynchronously so we can respond to the API request immediately
-    conv.execute()
-      .then(result => {
-        console.log(`Call completed with result:`, result.output);
-      })
-      .catch(err => {
-        console.error(`Call failed:`, err);
-      })
-      .finally(() => {
-        // Clean up
-        dashaApp.stop().then(() => dashaApp.dispose());
-      });
     
     // Return immediate success response
     return res.json({
