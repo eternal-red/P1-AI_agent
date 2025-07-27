@@ -13,7 +13,7 @@
         "uuid": "^8.3.2"
     },
     "scripts": {
-        "start": "node ./@dasha/deploy.js"
+        "start": "node api.js"
     },
     "main": "./index.js",
     "name": "p1",
