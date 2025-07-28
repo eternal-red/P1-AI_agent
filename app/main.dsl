@@ -135,62 +135,6 @@ start node root
     }
 }
 
-// say hello
-node greeting {
-  do {
-    #log("the prospect name is: "+ $prospect_info.name + " and works at: " + $prospect_info.company);
-    $.checkSmartInterruption();
-    //! need to tune this 
-    #waitForSpeech(1300);
-    #sayText("Hey! " + $prospect_info.name + " it's " +$agent_info.name + " from " + $agent_info.company + " How are you doing today?",interruptible: true);
-    wait *;
-    }
-    transitions {
-        respond: goto to_script on true;
-    }
-}
-
-// a response to prospect to bridge to the script
-// tried (answerWithGPT) but having trouble keeping it brief
-node to_script {
-  do {
-    set $state = "to_script";
-    #log("Analyzing prospect's response...");
-    $.checkSmartInterruption();
-    // necessary in case digression grabs control flow
-    var sayOnce = 0;
-    var classification = "";
-    if (sayOnce == 0){
-      set classification = #askGPT(
-          $introductionPrompt + " User said: " + #getMessageText(),
-          gptOptions: $default_gptOptions
-      ).responseText;
-      set sayOnce = 1;
-    }
-    #log(classification);
-    if (classification == "reciprocal") {
-        #sayText("I'm doing well, thanks for asking.", interruptible: true);
-        goto main;
-    } 
-    if (classification == "positive") {
-      #sayText("Glad to hear that.", interruptible: true);
-      goto main;
-    } 
-    if (classification == "negative") {
-      #sayText("Sorry to hear that. I'll keep this brief.", interruptible: true);
-      goto main;
-    } 
-    if (classification == "inquiry") {
-      #sayText("Totally fair — I'm reaching out to quickly share something I think could be helpful for you.", interruptible: true);
-      goto main;
-    } 
-    #sayText("Thanks for picking up. I'll keep this quick.", interruptible: true);
-    goto main;
-  }
-  transitions {
-    main: goto main_loop;
-  }
-}
 
 
 //! script loop (main loop)
