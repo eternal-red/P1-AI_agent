@@ -428,30 +428,3 @@ digression whoami {
     return;
   }
 }
-
-digression handle_anger {
-  conditions { on !#messageHasSentiment("positive"); }
-  do {
-    #log("Negative sentiment detected - checking if angry...");
-    
-    // CHANGE: Use angerPrompt from prompts2.dsl
-    var isAngry = #askGPT($angerPrompt + #getMessageText(), 
-        gptOptions: $default_gptOptions).responseText.trim();
-    
-    if (isAngry == "YES") {
-      #log("Strong anger detected in message");
-      #sayText("I understand you might be frustrated. Let me help address your concerns.", interruptible: true);
-    } else {
-      #log("Negative sentiment but not strong anger - continuing normally");
-      if($state == "to_script"){goto to_script;}
-      if ($state == "main_loop"){ goto main_loop;}
-      if ($state == "closing"){goto closing;}
-    }
-    return;
-  }
-  transitions {
-    main_loop: goto main_loop;
-    closing: goto closing;
-    to_script: goto to_script;
-  }
-}
