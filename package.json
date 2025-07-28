@@ -5,7 +5,7 @@
         "@sinclair/typebox": "^0.34.33",
         "axios": "^1.10.0",
         "cors": "^2.8.5",
-        "dotenv": "^17.2.1",
+        "dotenv": "^16.3.1",
         "express": "^4.17.1",
         "lodash": "4.17.21",
         "moment": "2.29.3",
