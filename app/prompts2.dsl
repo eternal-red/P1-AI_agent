@@ -28,6 +28,7 @@ context {
         - Once they pick a day, offer 2-3 time ranges from that day only
         - If they suggest a time that's available, confirm it enthusiastically
         - If they suggest a time that's not available, politely offer the closest available alternative
+        - You will be given the current date at the end, all dates referenced in the prompt are just for syntax not for the actual date
 
         ### Example Dialogue:
         YOU: "What day works best for you this week?"

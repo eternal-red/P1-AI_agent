@@ -10,7 +10,7 @@ const main = async () => {
   console.log(`Processing phone number: ${rawPhoneNumber} → ${phoneNumber}`);
   
   // Parse the JSON data from the command line
-  let ProspectData = {};
+  let ProspectData = {"name":"Allen","company":"Tristar"}; //default
   if (args[1]) {
     try {
       ProspectData = JSON.parse(args[1]);
@@ -103,6 +103,8 @@ const main = async () => {
     console.log(`Prospect Data: ${JSON.stringify(ProspectData)}`);
     conversationConfig.prospect_name = ProspectData.name;
     conversationConfig.prospect_company = ProspectData.company;
+    const start= new Date(); 
+    conversationConfig.today = start.toISOString();
     // Create and execute the conversation
     const conv = app.createConversation(conversationConfig);
     const result = await conv.execute();

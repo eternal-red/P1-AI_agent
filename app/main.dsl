@@ -21,7 +21,7 @@ context {
     input endpoint: string;
     input prospect_name: string;
     input prospect_company: string;
-
+    input today: string;
 
     top_p: number = 0.1;
     input openAiApiKey: string? = null;
@@ -303,7 +303,7 @@ node find_a_time {
       }
       
       // Create an enhanced time selection prompt
-      set $timeFormatPrompt = $timePrompt + "the avaliable times are: " + $times;
+      set $timeFormatPrompt = $timePrompt + $times + "this is today:" + $today ;
       
       var a = #answerWithGPT($timePrompt, interruptible: true, gptOptions: $default_gptOptions,
           sayOptions: $default_sayOptions);
