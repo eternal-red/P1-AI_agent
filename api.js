@@ -28,14 +28,25 @@ function setupDashaAccount() {
     try {
       // Check if dasha is accessible
       execSync(`which dasha`, { stdio: 'pipe' });
+      
+      // Add the account (may give warning if already exists)
       execSync(`dasha account add --api-key ${apiKey}`, { stdio: 'inherit' });
+      
+      // Explicitly select the "default" account
+      console.log('Setting "default" as the current account...');
+      execSync(`dasha account use default`, { stdio: 'inherit' });
+      
+      // Verify current account
+      const currentAccount = execSync('dasha account show', { encoding: 'utf8' });
+      console.log('Current account:', currentAccount.trim());
     } catch (e) {
       console.log('Dasha command not found in PATH, trying with npm...');
       // Alternative: run through npx
       execSync(`npx @dasha/cli account add --api-key ${apiKey}`, { stdio: 'inherit' });
+      execSync(`npx @dasha/cli account use default`, { stdio: 'inherit' });
     }
     
-    console.log('Dasha account added successfully');
+    console.log('Dasha account setup completed successfully');
     return true;
   } catch (error) {
     console.error('Failed to add Dasha account:', error);
