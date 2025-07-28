@@ -1,10 +1,36 @@
 import express from 'express';
 import cors from 'cors';
-import { spawn } from 'child_process';
+import { spawn, execSync } from 'child_process';
+import dotenv from 'dotenv';
+
+// Load environment variables
+dotenv.config();
 
 // Initialize Express app
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// Add Dasha account with API key at startup
+function setupDashaAccount() {
+  try {
+    const apiKey = process.env.DASHA_API_KEY;
+    if (!apiKey) {
+      console.error('DASHA_API_KEY not found in environment variables');
+      return false;
+    }
+    
+    console.log('Setting up Dasha account with API key...');
+    execSync(`dasha account add --key ${apiKey}`);
+    console.log('Dasha account added successfully');
+    return true;
+  } catch (error) {
+    console.error('Failed to add Dasha account:', error);
+    return false;
+  }
+}
+
+// Initialize authentication before setting up routes
+const dashaReady = setupDashaAccount();
 
 // Middleware
 app.use(cors());
@@ -18,8 +44,14 @@ app.get('/', (req, res) => {
 // Agent route - handles POST requests with phone and data
 app.post('/agent', async (req, res) => {
   try {
-    const { phone, data } = req.body;
+    if (!dashaReady) {
+      return res.status(500).json({
+        success: false,
+        error: 'Dasha authentication not configured'
+      });
+    }
     
+    const { phone, data } = req.body;
     
     if (!phone) {
       return res.status(400).json({ 
