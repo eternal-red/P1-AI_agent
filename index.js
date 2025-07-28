@@ -1,9 +1,14 @@
 import * as dasha from "@dasha.ai/sdk"; // Import the Dasha SDK 
 import { getAvailableTimes, bookTime } from './cal.js'; //imports cal functions
+import { formatPhoneNumber } from './functions.js'; // Import the phone formatting function
+
 const main = async () => {
   // Get the phone number from command line arguments if provided
   const args = process.argv.slice(2);
-  const phoneNumber = args[0]; // This will be +16155732530 if provided
+  const rawPhoneNumber = args[0];
+  const phoneNumber = rawPhoneNumber ? formatPhoneNumber(rawPhoneNumber) : null;
+  console.log(`Processing phone number: ${rawPhoneNumber} → ${phoneNumber}`);
+  
   const ProspectData = args[1];
   const app = await dasha.deploy("./app");
   
