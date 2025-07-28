@@ -70,22 +70,7 @@ app.get('/', (req, res) => {
 // Agent route - handles POST requests with phone and data
 app.post('/agent', async (req, res) => {
   try {
-    if (!dashaReady) {
-      return res.status(500).json({
-        success: false,
-        error: 'Dasha authentication not configured'
-      });
-    }
-    
     const { phone, data } = req.body;
-    
-    if (!phone) {
-      return res.status(400).json({ 
-        success: false, 
-        error: 'Phone number is required' 
-      });
-    }
-    
     console.log(`Received request to call ${phone} with data:`, data);
     
     // Execute index.js with the phone number as an argument
