@@ -20,6 +20,7 @@ app.post('/agent', async (req, res) => {
   try {
     const { phone, data } = req.body;
     
+    
     if (!phone) {
       return res.status(400).json({ 
         success: false, 
@@ -30,16 +31,11 @@ app.post('/agent', async (req, res) => {
     console.log(`Received request to call ${phone} with data:`, data);
     
     // Execute index.js with the phone number as an argument
-    const childProcess = spawn('node', ['index.js', phone]);
+    const childProcess = spawn('node', ['index.js', phone, data]);
     
     // Log output from the child process
-    childProcess.stdout.on('data', (data) => {
-      console.log(`index.js output: ${data}`);
-    });
-    
-    childProcess.stderr.on('data', (data) => {
-      console.error(`index.js error: ${data}`);
-    });
+    childProcess.stdout.on('data', (data) => {console.log(`index.js output: ${data}`);});   
+    childProcess.stderr.on('data', (data) => {console.error(`index.js error: ${data}`);});
     
     // Return immediate success response
     return res.json({

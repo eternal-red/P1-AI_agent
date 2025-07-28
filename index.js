@@ -4,7 +4,7 @@ const main = async () => {
   // Get the phone number from command line arguments if provided
   const args = process.argv.slice(2);
   const phoneNumber = args[0]; // This will be +16155732530 if provided
-  
+  const ProspectData = args[1];
   const app = await dasha.deploy("./app");
   
   //! define external apis here
@@ -79,13 +79,14 @@ const main = async () => {
   await app.start({ concurrency: 1 });
   
   try {
+    //! Adding all variables to conversation
     // Create conversation config based on whether we have a phone number
     const conversationConfig = phoneNumber
       ? { endpoint: `sip:${phoneNumber}@p1-agent-001.pstn.twilio.com` } // CLI mode with phone number
       : { endpoint: process.sandbox.endpoint }; // Playground mode
-    
     console.log(`Creating conversation with endpoint: ${conversationConfig.endpoint}`);
-    
+    conversationConfig.prospect_name = ProspectData.name;
+    conversationConfig.prospect_company = ProspectData.company;
     // Create and execute the conversation
     const conv = app.createConversation(conversationConfig);
     const result = await conv.execute();

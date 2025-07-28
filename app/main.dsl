@@ -16,7 +16,13 @@ context {
     isTalkFirstEnabled: boolean = true;
     defVADPauseLength: number = 0.8;
     // fillerStartDelay: $isFirstTurn ? 10.0 : 1.0
+
+    // variables passed from index.js
     input endpoint: string;
+    input prospect_name: string;
+    input prospect_company: string;
+
+
     top_p: number = 0.1;
     input openAiApiKey: string? = null;
     //starting and ending convo
@@ -27,8 +33,10 @@ context {
     
     // Global Variables (don't make null possible types, messes up print statements)
     //variables about P1 company
+   
     agent_name: string = "Eddie Dao";
     company: string = "PeregrineOne";
+    background: string = ""; 
     // variables about prospect info
     format: string = "";
 
@@ -102,7 +110,13 @@ start node root
 {
     do {
         // setup any global variable and parameter variations here
-
+        set $prospect_info.name = $prospect_name;
+        set $prospect_info.company = $prospect_company;
+        var vars_prompt = \
+        "### Variables:" + \
+        "prospectcompanyName: " + $prospect_info.company + \
+        "prospectName: " + $prospect_info.name;
+        set $background = vars_prompt + $background_novars;
         // setup phone call and it's parameters
         #trackEvent("Captured");
         #connectSafe($endpoint, options: { cache_tts_before_connect: "false", vad: "asap_v1", sip_fromUser: "+6155732530" });
@@ -116,15 +130,15 @@ start node root
     }
     transitions {
         vm: goto vm;
-        greeting: goto closing;
-        proceed: goto closing on true;
+        greeting: goto greeting;
+        proceed: goto greeting on true;
     }
 }
 
 // say hello
 node greeting {
   do {
-    #log("the prospect name is: "+ $prospect_info.name);
+    #log("the prospect name is: "+ $prospect_info.name + " and works at: " + $prospect_info.company);
     $.checkSmartInterruption();
     #sayText("Hey! " + $prospect_info.name + " it's " +$agent_info.name + " from " + $agent_info.company + " How are you doing today?",interruptible: true);
     wait *;
