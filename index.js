@@ -9,7 +9,17 @@ const main = async () => {
   const phoneNumber = rawPhoneNumber ? formatPhoneNumber(rawPhoneNumber) : null;
   console.log(`Processing phone number: ${rawPhoneNumber} → ${phoneNumber}`);
   
-  const ProspectData = args[1];
+  // Parse the JSON data from the command line
+  let ProspectData = {};
+  if (args[1]) {
+    try {
+      ProspectData = JSON.parse(args[1]);
+      console.log(`Parsed prospect data: ${JSON.stringify(ProspectData)}`);
+    } catch (e) {
+      console.error("Failed to parse prospect data:", e);
+    }
+  }
+  
   const app = await dasha.deploy("./app");
   
   //! define external apis here
@@ -57,8 +67,8 @@ const main = async () => {
   app.setExternal("scheduleMeeting", async (args, conv) => {
     // Your existing implementation for scheduling
     const attendee = {
-      name: args.name,
-      email: args.email,
+      name: "Yuri",
+      email: "yurixu@cmu.edu",
       phoneNumber: conv.phone || "",
       timeZone: args.timeZone || "America/New_York"
     };
@@ -90,6 +100,7 @@ const main = async () => {
       ? { endpoint: `sip:${phoneNumber}@p1-agent-001.pstn.twilio.com` } // CLI mode with phone number
       : { endpoint: process.sandbox.endpoint }; // Playground mode
     console.log(`Creating conversation with endpoint: ${conversationConfig.endpoint}`);
+    console.log(`Prospect Data: ${JSON.stringify(ProspectData)}`);
     conversationConfig.prospect_name = ProspectData.name;
     conversationConfig.prospect_company = ProspectData.company;
     // Create and execute the conversation

@@ -73,8 +73,11 @@ app.post('/agent', async (req, res) => {
     const { phone, data } = req.body;
     console.log(`Received request to call ${phone} with data:`, data);
     
-    // Execute index.js with the phone number as an argument
-    const childProcess = spawn('node', ['index.js', phone, data]);
+    // Convert data object to JSON string
+    const dataString = JSON.stringify(data || {});
+    
+    // Execute index.js with the phone number and stringified data
+    const childProcess = spawn('node', ['index.js', phone, dataString]);
     
     // Log output from the child process
     childProcess.stdout.on('data', (data) => {console.log(`index.js output: ${data}`);});   
