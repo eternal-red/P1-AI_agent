@@ -34,7 +34,7 @@ context {
     // Global Variables (don't make null possible types, messes up print statements)
     //variables about P1 company
    
-    agent_name: string = "Eddie Dao";
+    agent_name: string = "Samantha";
     company: string = "PeregrineOne";
     background: string = ""; 
     // variables about prospect info
@@ -140,6 +140,8 @@ node greeting {
   do {
     #log("the prospect name is: "+ $prospect_info.name + " and works at: " + $prospect_info.company);
     $.checkSmartInterruption();
+    //! need to tune this 
+    #waitForSpeech(1300);
     #sayText("Hey! " + $prospect_info.name + " it's " +$agent_info.name + " from " + $agent_info.company + " How are you doing today?",interruptible: true);
     wait *;
     }
