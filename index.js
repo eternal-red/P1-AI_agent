@@ -76,7 +76,7 @@ const main = async () => {
     // Use the format to determine location type
     const location = args.location || "phone";
     
-    const startTime = args.startTime;
+    const startTime = "2025-07-29T15:00:00.000Z";
 
     try {
       const result = await bookTime(startTime, attendee, location);

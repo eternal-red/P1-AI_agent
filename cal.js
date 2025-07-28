@@ -72,5 +72,5 @@ const location_call = {
 };
 
 //bookTime('2025-07-22T16:00:00.000-04:00', attendee, location_call);
-bookTime('2025-07-30T15:00:00.000Z',attendee,location_call);
+//bookTime('2025-07-30T15:00:00.000Z',attendee,location_call);
 export { getAvailableTimes, bookTime };
