@@ -19,12 +19,27 @@ function setupDashaAccount() {
       return false;
     }
     
+    // Find the dasha executable path
+    const dashaBinPath = process.env.DASHA_PATH || '/usr/local/bin/dasha';
+    
     console.log('Setting up Dasha account with API key...');
-    execSync(`dasha account add --key ${apiKey}`);
+    console.log(`Using Dasha executable at: ${dashaBinPath}`);
+    
+    try {
+      // Check if dasha is accessible
+      execSync(`which dasha`, { stdio: 'pipe' });
+      execSync(`dasha account add --api-key ${apiKey}`, { stdio: 'inherit' });
+    } catch (e) {
+      console.log('Dasha command not found in PATH, trying with npm...');
+      // Alternative: run through npx
+      execSync(`npx @dasha/cli account add --api-key ${apiKey}`, { stdio: 'inherit' });
+    }
+    
     console.log('Dasha account added successfully');
     return true;
   } catch (error) {
     console.error('Failed to add Dasha account:', error);
+    console.log('Try installing Dasha CLI globally: npm install -g @dasha/cli');
     return false;
   }
 }
